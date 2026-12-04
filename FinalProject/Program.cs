@@ -1,66 +1,23 @@
 namespace FinalProject;
 
-public class Pool {
-    private Temperature temperature;
-    private Location location;
-    
-    //Static int tracking instancing. Constructor increments instance for every object created.
-    public static int instance = 0;
-
-    //Constructor
-    public Pool(Temperature temperature, Location location) {
-        this.temperature = temperature;
-        this.location = location;
-        instance++;
-        Console.WriteLine($"Pool instance {instance} created.");
-    }
-
-    //ToString Override method
-    public override string ToString() {
-        return $"Pool -> {temperature}, {location}";
-    }
-}
-
-public class Temperature {
-    private double degree;
-    private string scale;
-
-    //Constructor
-    public Temperature(double degree, string scale) {
-        this.degree = degree;
-        this.scale = scale;
-    }
-
-    //ToString Override method
-    public override string ToString() {
-        return $"Degree: {degree} {scale}";
-    }
-}
-
-public class Location {
-    private double x;
-    private double y;
-
-    //Constructor
-    public Location(double x, double y) {
-        this.x = x;
-        this.y = y;
-    }
-
-    //ToString Override method
-    public override string ToString() {
-        return $"Coordinates: X: {x}, Y: {y}";
-    }
-}
-
 static class Program {
+    
+    
     [STAThread]
     static void Main() {
+        //Dictionary to track object instances. Each pool will have a unique key derived from the instance value.
+        Dictionary<Pool, String> objectInstance = new Dictionary<Pool, String>();
+
+        for (int i = 0; i < 7; i++) {
+            Pool pool = new Pool(new Temperature(Random.Shared.Next(10,30), "Celsius"), new Location(Random.Shared.Next(0,20), Random.Shared.Next(0,20)));
+            objectInstance.Add(pool, $"{i}");
+        }
         
-        Pool pool1 = new Pool(new Temperature(25.5, "Celsius"), new Location(10.0, 20.0));
-        
-        Console.WriteLine(pool1.ToString());
-        
+        //Prints each pool using its overridden ToString (which also calls Temperature's and Location's ToString)
+        foreach (KeyValuePair<Pool, String> entry in objectInstance) {
+            Console.WriteLine($"Pool {entry.Value}: {entry.Key}");
+        }
+
         ApplicationConfiguration.Initialize();
         Application.Run(new Form1());
     }
