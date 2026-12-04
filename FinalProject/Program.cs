@@ -19,6 +19,7 @@ static class Program {
         }
 
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
+        //Passes a reference to the same dictionary (not a copy) so the form can draw each pool
+        Application.Run(new Form1(objectInstance));
     }
 }

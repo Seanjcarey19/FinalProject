@@ -7,6 +7,12 @@ public class Pool {
     //Static int tracking instancing. Constructor increments instance for every object created.
     public static int instance = 0;
 
+    //Read-only access to the pool's location (used by Form1 to draw the pool on the grid)
+    public Location Location => location;
+
+    //Read-only access to the pool's temperature (used by Form1 to label the pool on the grid)
+    public Temperature Temperature => temperature;
+
     //Constructor
     public Pool(Temperature temperature, Location location) {
         this.temperature = temperature;
@@ -25,6 +31,10 @@ public class Temperature {
     private double degree;
     private string scale;
 
+    //Read-only access to the reading and its units
+    public double Degree => degree;
+    public string Scale => scale;
+
     //Constructor
     public Temperature(double degree, string scale) {
         this.degree = degree;
@@ -38,8 +48,8 @@ public class Temperature {
 }
 
 public class Location {
-    private double x;
-    private double y;
+    public double x;
+    public double y;
 
     //Constructor
     public Location(double x, double y) {
