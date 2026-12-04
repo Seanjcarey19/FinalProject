@@ -1,25 +1,60 @@
 namespace FinalProject;
 
 static class Program {
-    
+
+    //Nearest-neighbor sort: rearranges the keys so key 0 is the pool closest to the grid origin (0, 0),
+    //key 1 is the remaining pool closest to key 0, key 2 is the remaining pool closest to key 1, and so on.
+    //The dictionary is modified in place so every reference to it (e.g. Form1) sees the new order.
+    public static void DistanceSort(Dictionary<int, Pool> objectInstance) {
+        //Creates a new list with all the pools, creates a location instance for the origin, and clears the dictionary to avoid errors
+        List<Pool> remaining = new List<Pool>(objectInstance.Values);
+        Location current = new Location(0, 0);
+        objectInstance.Clear();
+
+        //Iterates through pools until all are removed from the list
+        for (int newKey = 0; remaining.Count > 0; newKey++) {
+            int closestIndex = 0;
+            
+            //Assigns the reference point to closestDistance (the original point being the origin), then compares the reference to the remaining in the list to find the next closest pool
+            double closestDistance = current.DistanceTo(remaining[0].Location);
+            for (int j = 1; j < remaining.Count; j++) {
+                double distance = current.DistanceTo(remaining[j].Location);
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    closestIndex = j;
+                }
+            }
+
+            //Assigns the closest pool the next key and removes it from the list
+            Pool closest = remaining[closestIndex];
+            objectInstance.Add(newKey, closest);
+            remaining.RemoveAt(closestIndex);
+
+            //New reference point is assigned for next loop through the list
+            current = closest.Location;
+        }
+    }
     
     [STAThread]
     static void Main() {
-        //Dictionary to track object instances. Each pool will have a unique key derived from the instance value.
-        Dictionary<Pool, String> objectInstance = new Dictionary<Pool, String>();
+        //Dictionary to track object instances. Each pool is stored with an incrementing key.
+        Dictionary<int, Pool> objectInstance = new Dictionary<int, Pool>();
 
+        //Creates 7 pools with random locations and temperatures
         for (int i = 0; i < 7; i++) {
             Pool pool = new Pool(new Temperature(Random.Shared.Next(10,30), "Celsius"), new Location(Random.Shared.Next(0,20), Random.Shared.Next(0,20)));
-            objectInstance.Add(pool, $"{i}");
+            objectInstance.Add(i, pool);
         }
-        
-        //Prints each pool using its overridden ToString (which also calls Temperature's and Location's ToString)
-        foreach (KeyValuePair<Pool, String> entry in objectInstance) {
-            Console.WriteLine($"Pool {entry.Value}: {entry.Key}");
+
+        //Sorts and prints each pool and its values
+        DistanceSort(objectInstance);
+
+        for (int i = 0; i < objectInstance.Count; i++) {
+            Console.WriteLine($"Pool {i}: {objectInstance[i]}");
         }
 
         ApplicationConfiguration.Initialize();
-        //Passes a reference to the same dictionary (not a copy) so the form can draw each pool
+        //Passes reference to Form1 for visualisation on form
         Application.Run(new Form1(objectInstance));
     }
 }

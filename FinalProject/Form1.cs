@@ -5,10 +5,10 @@ public partial class Form1 : Form {
     private const int GridMargin = 20;  // space between grid and form edge (in form units/pixels)
 
     // Reference to the pools dictionary created in Program.Main
-    private readonly Dictionary<Pool, string> objectInstance;
+    private readonly Dictionary<int, Pool> objectInstance;
 
     //objectInstance dictionary is passed to Form1 to access the pools dictionary
-    public Form1(Dictionary<Pool, string> objectInstance) {
+    public Form1(Dictionary<int, Pool> objectInstance) {
         InitializeComponent();
         this.objectInstance = objectInstance;
 
@@ -51,7 +51,7 @@ public partial class Form1 : Form {
         // Tag font scales with the grid too (pixel units so it matches the cell size)
         using Font tagFont = new Font(Font.FontFamily, Math.Max(7f, cellSize * 0.35f), GraphicsUnit.Pixel);
 
-        foreach (Pool pool in objectInstance.Keys) {
+        foreach (Pool pool in objectInstance.Values) {
             float cx = grid.Left + (float)pool.Location.x * cellSize + cellSize / 2f;
             float cy = grid.Top + (float)pool.Location.y * cellSize + cellSize / 2f;
             e.Graphics.FillEllipse(Brushes.Blue, cx - dotSize / 2f, cy - dotSize / 2f, dotSize, dotSize);
