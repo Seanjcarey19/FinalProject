@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="FinalProject.Pool">
+    <Position X="6.75" Y="2" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAEAAIAAAQCAAAEAAAAAAQAAAAEAAA=</HashCode>
+      <FileName>Pool.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="temperature" />
+      <Field Name="location" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="FinalProject.Temperature">
+    <Position X="4" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAEAAIAAAASAAAAEAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Pool.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="FinalProject.Location">
+    <Position X="4" Y="2" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAACEAAAAAAAAAAAAAAAAAABgAAAAAAA=</HashCode>
+      <FileName>Pool.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
