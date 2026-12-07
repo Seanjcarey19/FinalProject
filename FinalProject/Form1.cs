@@ -46,15 +46,25 @@ public partial class Form1 : Form {
         }
 
         // Draw a dot in the center of the cell matching each pool's coordinates
-        int dotSize = Math.Max(4, cellSize / 2); // dot scales with the grid
+        int dotSize = Math.Max(4, cellSize * 4 / 5); // dot scales with the grid
 
         // Tag font scales with the grid too (pixel units so it matches the cell size)
         using Font tagFont = new Font(Font.FontFamily, Math.Max(7f, cellSize * 0.35f), GraphicsUnit.Pixel);
+
+        using Pen routePen = new Pen(Color.FromArgb(100, Color.Gray), 2) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash };
+        PointF previous = new PointF(grid.Left + cellSize / 2f, grid.Top + cellSize / 2f);
+        foreach (Pool pool in objectInstance.Values) {
+            PointF next = new PointF(grid.Left + (float)pool.Location.x * cellSize + cellSize / 2f, grid.Top + (float)pool.Location.y * cellSize + cellSize / 2f);
+            e.Graphics.DrawLine(routePen, previous, next);
+            previous = next;
+        }
 
         foreach (Pool pool in objectInstance.Values) {
             float cx = grid.Left + (float)pool.Location.x * cellSize + cellSize / 2f;
             float cy = grid.Top + (float)pool.Location.y * cellSize + cellSize / 2f;
             e.Graphics.FillEllipse(Brushes.Blue, cx - dotSize / 2f, cy - dotSize / 2f, dotSize, dotSize);
+            SizeF letterSize = e.Graphics.MeasureString(pool.Name, tagFont);
+            e.Graphics.DrawString(pool.Name, tagFont, Brushes.White, cx - letterSize.Width / 2f, cy - letterSize.Height / 2f);
 
             // Tag: coordinates on the first line, temperature with units on the second
             string tag = $"({pool.Location.x}, {pool.Location.y})\n{pool.Temperature.Degree} {pool.Temperature.Scale}";
@@ -62,12 +72,23 @@ public partial class Form1 : Form {
 
             // Place the tag to the right of the dot; flip to the left if it would run off the grid
             float tagX = cx + dotSize / 2f + 2;
-            if (tagX + tagSize.Width > grid.Right) {
-                tagX = cx - dotSize / 2f - 2 - tagSize.Width;
-            }
             float tagY = Math.Clamp(cy - tagSize.Height / 2f, grid.Top, grid.Bottom - tagSize.Height);
 
-            e.Graphics.DrawString(tag, tagFont, Brushes.Red, tagX, tagY);
+            // Flip the tag to the left if it would run off the grid or cover another pool's dot
+            bool flip = tagX + tagSize.Width > grid.Right;
+            RectangleF tagBox = new RectangleF(tagX, tagY, tagSize.Width, tagSize.Height);
+            foreach (Pool other in objectInstance.Values) {
+                float ox = grid.Left + (float)other.Location.x * cellSize + cellSize / 2f;
+                float oy = grid.Top + (float)other.Location.y * cellSize + cellSize / 2f;
+                if (other != pool && tagBox.IntersectsWith(new RectangleF(ox - dotSize / 2f, oy - dotSize / 2f, dotSize, dotSize))) {
+                    flip = true;
+                }
+            }
+            if (flip) {
+                tagX = cx - dotSize / 2f - 2 - tagSize.Width;
+            }
+
+            e.Graphics.DrawString(tag, tagFont, Brushes.Black, tagX, tagY);
         }
     }
 }

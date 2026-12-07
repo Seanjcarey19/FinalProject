@@ -40,18 +40,26 @@ static class Program {
         //Dictionary to track object instances. Each pool is stored with an incrementing key.
         Dictionary<int, Pool> objectInstance = new Dictionary<int, Pool>();
 
-        //Creates 7 pools with random locations and temperatures
+        Console.WriteLine($"Pool.Count = {Pool.Count}");
+        HashSet<(int, int)> used = new HashSet<(int, int)>();
+
+        //Creates 7 pools (A-G) at distinct random locations
         for (int i = 0; i < 7; i++) {
-            Pool pool = new Pool(new Temperature(Random.Shared.Next(10,30), "Celsius"), new Location(Random.Shared.Next(0,20), Random.Shared.Next(0,20)));
-            objectInstance.Add(i, pool);
+            (int, int) spot;
+            do {
+                spot = (Random.Shared.Next(0, 20), Random.Shared.Next(0, 20));
+            } while (!used.Add(spot));
+            objectInstance.Add(i, new Pool(((char)('A' + i)).ToString(), new Temperature(98, "F"), new Location(spot.Item1, spot.Item2)));
         }
 
-        //Sorts and prints each pool and its values
         DistanceSort(objectInstance);
 
-        for (int i = 0; i < objectInstance.Count; i++) {
-            Console.WriteLine($"Pool {i}: {objectInstance[i]}");
+        string route = "(0,0)";
+        foreach (Pool pool in objectInstance.Values) {
+            pool.Temperature.Degree = Random.Shared.Next(98, 105);
+            route += $" >> {pool.Name} with temperature at {pool.Temperature.Degree} degree {pool.Temperature.Scale}";
         }
+        Console.WriteLine(route);
 
         ApplicationConfiguration.Initialize();
         //Passes reference to Form1 for visualisation on form

@@ -1,11 +1,14 @@
 namespace FinalProject;
 
 public class Pool {
+    private string name;
     private Temperature temperature;
     private Location location;
-    
+
     //Static int tracking instancing. Constructor increments instance for every object created.
-    public static int instance = 0;
+    public static int Count = 0;
+
+    public string Name => name;
 
     //Read-only access to the pool's location (used by Form1 to draw the pool on the grid)
     public Location Location => location;
@@ -14,16 +17,17 @@ public class Pool {
     public Temperature Temperature => temperature;
 
     //Constructor
-    public Pool(Temperature temperature, Location location) {
+    public Pool(string name, Temperature temperature, Location location) {
+        this.name = name;
         this.temperature = temperature;
         this.location = location;
-        instance++;
-        Console.WriteLine($"Pool instance {instance} created.");
+        Count++;
+        Console.WriteLine($"Pool {name} created. Pool.Count = {Count}");
     }
 
     //ToString Override method
     public override string ToString() {
-        return $"Pool -> {temperature}, {location}";
+        return $"Pool {name} -> {temperature}, {location}";
     }
 }
 
@@ -32,7 +36,7 @@ public class Temperature {
     private string scale;
 
     //Read-only access to the reading and its units
-    public double Degree => degree;
+    public double Degree { get => degree; set => degree = value; }
     public string Scale => scale;
 
     //Constructor
